@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habs GCSE Vocab List (2028 Exam)</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Clean Minimal Header (No Logo) -->
+  <header class="site-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-name">Habs GCSE Vocab List (2028 Exam)</span>
+      </div>
+
+      <div class="header-right">
+        <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+          <button class="nav-item active" data-tab="vocab" type="button">Vocab</button>
+          <button class="nav-item" data-tab="revise" type="button">Flashcards &amp; Revise</button>
+          <button class="nav-item" data-tab="tests" type="button">Exams &amp; Tests</button>
+          <button class="nav-item" data-tab="plan" type="button">Study Plan</button>
+          <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+        </nav>
+
+        <span class="header-vline" aria-hidden="true"></span>
+
+        <button id="openUsersModalBtn" class="profile-btn" type="button" title="Sign in with @habselstree.org.uk or switch profile">
+          <span class="profile-dot" id="profileStatusDot"></span>
+          <span id="activeUserNameLabel">Sign In</span>
+          <span id="activeUserMasteryMini" class="profile-count">0/450</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container no-print">
+    <!-- ==================== TAB 1: VOCABULARY ==================== -->
+    <section id="tab-vocab" class="page-view active" aria-label="Official OCR GCSE Vocabulary">
+      <div class="hero-header">
+        <div>
+          <h1 class="display-serif">Habs GCSE Vocab List (2028 Exam)</h1>
+          <p class="hero-sub">All 450 official words. Search in Latin or English, filter by word class, or tick words to put them into flashcards, a Wednesday test, an exam, or a study plan.</p>
+        </div>
+        <div class="header-actions">
+          <button id="toggleHideMeaningsBtn" class="btn-outline" type="button">Hide Meanings</button>
+          <button id="toggleRulesBtn" class="btn-text" type="button">Exam Notes</button>
+        </div>
+      </div>
+
+      <div id="rulesDrawer" class="panel rules-box hidden">
+        <div class="row-between">
+          <strong class="panel-title">Official 2028 GCSE Exam Notes</strong>
+          <button id="closeRulesBtn" class="btn-text" type="button">Close</button>
+        </div>
+        <p id="syllabusDefinedNote"></p>
+        <p id="syllabusRestrictedNote"></p>
+        <ul id="syllabusExpectedList" class="bullet-list"></ul>
+        <p id="syllabusGlossNote" class="text-muted"></p>
+      </div>
+
+      <div class="panel filter-panel">
+        <div class="search-row">
+          <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input
+            id="vocabSearchInput"
+            type="search"
+            class="field-input search-with-icon"
+            placeholder="Search any Latin or English word (e.g. aqua, water, portavi, + dative, not verb)..."
+            autocomplete="off"
+            aria-label="Search Latin or English vocabulary"
+          />
+          <button id="clearSearchBtn" class="btn-text hidden" type="button">Clear</button>
+        </div>
+
+        <div class="chip-bar">
+          <div class="chip-group" id="posPillsContainer" role="group" aria-label="Filter by word type">
+            <button class="chip active" data-pos="all" type="button">All 450</button>
+            <button class="chip pos-blue" data-pos="verb" type="button">Verbs</button>
+            <button class="chip pos-sage" data-pos="noun" type="button">Nouns</button>
+            <button class="chip pos-violet" data-pos="adjective" type="button">Adjectives</button>
+            <button class="chip pos-sky" data-pos="adverb" type="button">Adverbs</button>
+            <button class="chip pos-coral" data-pos="preposition" type="button">Prepositions</button>
+            <button class="chip pos-rose" data-pos="pronoun" type="button">Pronouns</button>
+            <button class="chip pos-amber" data-pos="conjunction" type="button">Conjunctions</button>
+            <button class="chip" data-pos="other" type="button">Other</button>
+          </div>
+          <button id="excludeModeBtn" class="chip mode-chip" type="button" title="Switch between including or excluding the chosen type">
+            Include
+          </button>
+        </div>
+
+        <div id="subFilterRow" class="subchip-bar hidden"></div>
+
+        <div class="scope-bar">
+          <div class="chip-group" role="group" aria-label="Filter by list or progress">
+            <button class="sub-chip active" data-scope="all" type="button">All 450</button>
+            <button class="sub-chip" data-scope="restricted" type="button">Eng to Lat (125)</button>
+            <button class="sub-chip" data-scope="selected" type="button">Selected (<span id="scopeSelectedCount">0</span>)</button>
+            <button class="sub-chip" data-scope="weak" type="button">To Revise (<span id="scopeWeakCount">0</span>)</button>
+            <button class="sub-chip" data-scope="mastered" type="button">Mastered (<span id="scopeMasteredCount">0</span>)</button>
+          </div>
+
+          <div class="scope-tools">
+            <button id="selectShownBtn" class="btn-text" type="button">Select Shown</button>
+            <button id="clearSelectionBtn" class="btn-text" type="button">Clear</button>
+            <select id="sortSelect" class="field-select" aria-label="Sort vocabulary">
+              <option value="id">Order 1 to 450</option>
+              <option value="latin">Latin A to Z</option>
+              <option value="english">English A to Z</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-strip">
+        <span id="resultsSummaryText" class="results-label">Showing all 450 words</span>
+        <span class="text-muted">Tick any words to put them into flashcards, a Wednesday test, an exam, or a study plan</span>
+      </div>
+
+      <!-- Separate Individual Word Cards -->
+      <div id="vocabListBody" class="word-cards-grid" aria-live="polite"></div>
+
+      <!-- Animated Floating Selection Dock -->
+      <div id="selectionDock" class="action-dock hidden">
+        <span class="dock-label"><strong id="dockCountNum">0</strong> words selected</span>
+        <div class="dock-btns">
+          <button id="dockReviseBtn" class="btn-primary" type="button">Flashcards</button>
+          <button id="dockSaveWedBtn" class="btn-outline" type="button">Wednesday Test</button>
+          <button id="dockSaveExamBtn" class="btn-outline" type="button">Make Exam</button>
+          <button id="dockPlanBtn" class="btn-outline" type="button">Study Plan</button>
+          <button id="dockClearBtn" class="btn-text" type="button">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FLASHCARDS & REVISE ==================== -->
+    <section id="tab-revise" class="page-view" aria-label="Flashcards and Active Revision">
+      <div class="hero-header">
+        <div>
+          <h1 class="display-serif">Flashcards &amp; Revise</h1>
+          <p class="hero-sub">Active recall flashcards and typed drills. Missed words come back inside your session until you remember them.</p>
+        </div>
+        <div class="header-actions">
+          <button id="revisePickWordsBtn" class="btn-outline" type="button">Select Words</button>
+          <button id="reviseScanPhotoBtn" class="btn-primary" type="button">Scan Photo / File</button>
+        </div>
+      </div>
+
+      <div id="reviseNotice" class="status-banner hidden"></div>
+
+      <div class="panel revise-controls">
+        <div class="chip-group" id="reviseDeckPills">
+          <button class="sub-chip active" data-rdeck="selected" type="button">Selected (<span id="revSelectedCnt">0</span>)</button>
+          <button class="sub-chip" data-rdeck="due" type="button">Due Today (<span id="revDueCnt">0</span>)</button>
+          <button class="sub-chip" data-rdeck="weak" type="button">Weak (<span id="revWeakCnt">0</span>)</button>
+          <button class="sub-chip" data-rdeck="planToday" type="button">Today's Plan</button>
+          <button class="sub-chip" data-rdeck="restricted" type="button">Eng to Lat (125)</button>
+          <button class="sub-chip" data-rdeck="all" type="button">All 450</button>
+        </div>
+
+        <div class="revise-right-tools">
+          <div class="seg-control">
+            <button id="modeFlashBtn" class="seg-item active" type="button">Flashcards</button>
+            <button id="modeTypeBtn" class="seg-item" type="button">Type Recall</button>
+          </div>
+          <button id="revDirBtn" class="btn-outline" type="button">Latin to English</button>
+          <button id="revShuffleBtn" class="btn-text" type="button">Restart</button>
+        </div>
+      </div>
+
+      <div class="panel progress-panel">
+        <div class="row-between">
+          <div id="revisePaceText" class="pace-line">Ready to revise</div>
+          <div class="inline-field">
+            <label for="reviseTargetDate" class="text-muted">Target Date</label>
+            <input id="reviseTargetDate" type="date" class="field-date" />
+          </div>
+        </div>
+        <div class="meter-track">
+          <div id="revBarMastered" class="meter-fill fill-sage" style="width: 0%"></div>
+          <div id="revBarLearning" class="meter-fill fill-blue" style="width: 0%"></div>
+          <div id="revBarMissed" class="meter-fill fill-coral" style="width: 0%"></div>
+        </div>
+        <div class="meter-stats">
+          <span>Mastered <strong id="revStatMastered">0</strong></span>
+          <span>Learning <strong id="revStatProgress">0</strong></span>
+          <span>Needs Work <strong id="revStatWeak">0</strong></span>
+          <span>Unseen <strong id="revStatUnseen">0</strong></span>
+          <span class="queue-counter" id="revSessionCounter">0 cards left</span>
+        </div>
+      </div>
+
+      <div id="reviseEmptyBox" class="panel empty-panel hidden">
+        <h3 class="panel-title">No words in this queue</h3>
+        <p class="text-muted">Select words from the list, scan a photo of your vocab sheet, or switch to All 450.</p>
+      </div>
+
+      <!-- True 3D Flip Flashcard -->
+      <div id="reviseFlashStage" class="stage-wrap">
+        <div id="flashcardStage" class="flip-scene" tabindex="0" role="button" aria-label="Flashcard. Press Space or click to flip.">
+          <div class="flip-inner" id="flashFlipInner">
+            <div class="flip-face flip-front">
+              <div class="card-meta">
+                <span id="fcWordId" class="tag-pill">Word 1</span>
+                <span id="fcWordPos" class="tag-pill">verb 1</span>
+                <span id="fcRetryTag" class="tag-pill tag-coral hidden">Ask again until known</span>
+              </div>
+              <div class="card-body">
+                <div id="fcFrontText" class="card-headword">amo</div>
+                <div id="fcFrontSub" class="card-grammar">amare, amavi, amatus</div>
+              </div>
+              <div class="card-footer-hint">Click card or press Space to flip</div>
+            </div>
+
+            <div class="flip-face flip-back">
+              <div class="card-meta">
+                <span id="fcBackMeta" class="tag-pill">Official Meaning</span>
+                <span id="fcBackPosTag" class="tag-pill">verb 1</span>
+              </div>
+              <div class="card-body">
+                <div id="fcBackText" class="card-meaning">love, like</div>
+                <div class="hairline"></div>
+                <div id="fcBackLatinEcho" class="card-grammar">amo (amare, amavi, amatus)</div>
+              </div>
+              <div class="card-footer-hint">Rate honestly below so spaced repetition works</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fcRevealRow" class="center-actions">
+          <button id="fcRevealBtn" class="btn-primary btn-lg" type="button">Flip Card</button>
+        </div>
+
+        <div id="fcGradeRow" class="center-actions hidden">
+          <button id="fcMissedBtn" class="btn-outline tone-coral btn-lg" type="button">Missed (Ask Again)</button>
+          <button id="fcHardBtn" class="btn-outline tone-amber btn-lg" type="button">Hard (Review Soon)</button>
+          <button id="fcKnownBtn" class="btn-outline tone-sage btn-lg" type="button">Know It Well</button>
+        </div>
+      </div>
+
+      <!-- Type Recall -->
+      <div id="reviseTypeStage" class="stage-wrap hidden">
+        <div class="recall-card-static" id="typeRecallCard">
+          <div class="card-meta">
+            <span id="trWordId" class="tag-pill">Word 1</span>
+            <span id="trWordPos" class="tag-pill">verb 1</span>
+            <span id="trRetryTag" class="tag-pill tag-coral hidden">Re-queued word</span>
+          </div>
+
+          <div class="card-body">
+            <div id="trPromptText" class="card-headword">amo</div>
+            <div id="trPromptSub" class="card-grammar">amare, amavi, amatus</div>
+          </div>
+
+          <form id="trForm" class="type-row">
+            <input id="trInput" type="text" class="field-input" placeholder="Type official meaning..." autocomplete="off" />
+            <button id="trSubmitBtn" class="btn-primary" type="submit">Check</button>
+          </form>
+
+          <div id="trFeedback" class="feedback-bar hidden">
+            <div id="trFeedbackMsg"></div>
+            <button id="trNextBtn" class="btn-primary" type="button">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete -->
+      <div id="reviseCompleteBox" class="panel empty-panel hidden">
+        <h2 class="section-serif" id="revCompleteTitle">Session complete</h2>
+        <p id="revCompleteSub" class="text-muted"></p>
+        <div class="center-actions">
+          <button id="revStartAgainBtn" class="btn-primary" type="button">Revise Again</button>
+          <button id="revGoTestsBtn" class="btn-outline" type="button">Go to Exams &amp; Tests</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXAMS & WEDNESDAY TEST MAKER ==================== -->
+    <section id="tab-tests" class="page-view" aria-label="Exam Maker and Saved Wednesday Tests">
+      <div class="hero-header">
+        <div>
+          <h1 class="display-serif">Exams &amp; Wednesday Tests</h1>
+          <p class="hero-sub">Create, name, and save your Wednesday vocab tests and practice exams with the exact words you were asked to learn.</p>
+        </div>
+        <div class="header-actions" id="testsHeaderActions">
+          <button id="openNewWedMakerBtn" class="btn-outline" type="button">+ New Wednesday Test</button>
+          <button id="openNewExamMakerBtn" class="btn-primary" type="button">+ New Exam</button>
+        </div>
+      </div>
+
+      <div id="testsLibraryView">
+        <div class="panel library-panel">
+          <div class="row-between library-head">
+            <h2 class="panel-title">Prepared Papers</h2>
+            <div class="seg-control">
+              <button class="seg-item active" data-pfilter="all" type="button">All</button>
+              <button class="seg-item" data-pfilter="wednesday" type="button">Wednesday Tests</button>
+              <button class="seg-item" data-pfilter="exam" type="button">Exams</button>
+            </div>
+          </div>
+
+          <div id="savedPapersGrid" class="papers-grid"></div>
+        </div>
+
+        <div class="panel history-panel">
+          <div class="row-between">
+            <h3 class="panel-title">Recent Scores for <span id="historyUserName">Guest</span></h3>
+            <button id="openUsersFromHistoryBtn" class="btn-text" type="button">Switch Account / Progress</button>
+          </div>
+          <div id="userHistoryList" class="history-list"></div>
+        </div>
+      </div>
+
+      <!-- EXAM & WEDNESDAY TEST MAKER -->
+      <div id="paperMakerView" class="panel maker-panel hidden">
+        <div class="row-between maker-header">
+          <h2 class="section-serif" id="makerHeading">Create new Wednesday test</h2>
+          <button id="closeMakerBtn" class="btn-text" type="button">Back to Papers</button>
+        </div>
+
+        <form id="paperMakerForm" class="maker-form">
+          <input type="hidden" id="makerPaperId" value="" />
+
+          <div class="maker-section">
+            <div class="maker-grid-3">
+              <div class="form-field">
+                <label class="field-label">Paper Type</label>
+                <div class="seg-control seg-full">
+                  <button type="button" id="makerKindWedBtn" class="seg-item active">Wednesday Test</button>
+                  <button type="button" id="makerKindExamBtn" class="seg-item">GCSE Exam</button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="makerNameInput" class="field-label">Paper Name</label>
+                <input id="makerNameInput" type="text" class="field-input" placeholder="e.g. Wednesday Week 5 Verbs A to F" required />
+              </div>
+
+              <div class="form-field">
+                <label for="makerDateInput" class="field-label">Scheduled Date</label>
+                <input id="makerDateInput" type="date" class="field-date full-w" />
+              </div>
+            </div>
+
+            <label class="checkbox-inline">
+              <input id="makerSharedCheck" type="checkbox" class="row-check" />
+              <span>Share this prepared paper across all signed-in Habs accounts</span>
+            </label>
+          </div>
+
+          <div class="maker-section">
+            <div class="row-between">
+              <div>
+                <label class="field-label">Assigned Vocabulary (<span id="makerWordCount">0</span> words)</label>
+                <p class="text-muted">Pick words from the official 450 list or scan a photo/file of your vocab sheet.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="makerPickWordsBtn" class="btn-outline">Pick from 450 List</button>
+                <button type="button" id="makerScanPhotoBtn" class="btn-primary">Scan Photo / File</button>
+                <button type="button" id="makerUseSelectedBtn" class="btn-text">Use Checked Words</button>
+              </div>
+            </div>
+
+            <div id="makerWordChips" class="assigned-words-box"></div>
+          </div>
+
+          <div class="maker-section">
+            <label class="field-label">Settings</label>
+
+            <div id="makerWedSettings" class="maker-grid-3">
+              <div class="form-field">
+                <label for="makerWedCount" class="text-muted">Questions to Ask</label>
+                <select id="makerWedCount" class="field-select full-w">
+                  <option value="999" selected>All Assigned Words</option>
+                  <option value="10">10 Random Words</option>
+                  <option value="15">15 Random Words</option>
+                  <option value="20">20 Random Words</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="makerWedDir" class="text-muted">Direction</label>
+                <select id="makerWedDir" class="field-select full-w">
+                  <option value="lat2eng">Latin to English</option>
+                  <option value="eng2lat">English to Latin</option>
+                  <option value="mixed">Mixed (Both Ways)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="makerWedStyle" class="text-muted">Answer Style</label>
+                <select id="makerWedStyle" class="field-select full-w">
+                  <option value="type">Type Answers (Authentic)</option>
+                  <option value="mcq">Multiple Choice (4 Options)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="makerExamSettings" class="maker-grid-3 hidden">
+              <div class="form-field">
+                <label for="makerExamSecA" class="text-muted">Section A: Latin to English</label>
+                <select id="makerExamSecA" class="field-select full-w">
+                  <option value="999" selected>All Assigned Words</option>
+                  <option value="15">15 Marks</option>
+                  <option value="25">25 Marks</option>
+                  <option value="40">40 Marks</option>
+                  <option value="50">50 Marks</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="makerExamSecB" class="text-muted">Section B: English to Latin</label>
+                <select id="makerExamSecB" class="field-select full-w">
+                  <option value="0">None (Section A Only)</option>
+                  <option value="5">5 Marks</option>
+                  <option value="10" selected>10 Marks</option>
+                  <option value="15">15 Marks</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="makerExamTimer" class="text-muted">Time Limit</label>
+                <select id="makerExamTimer" class="field-select full-w">
+                  <option value="0">Untimed</option>
+                  <option value="10">10 Minutes</option>
+                  <option value="15" selected>15 Minutes</option>
+                  <option value="25">25 Minutes</option>
+                  <option value="40">40 Minutes</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="maker-footer">
+            <button type="button" id="makerCancelBtn" class="btn-text">Cancel</button>
+            <div class="btn-row">
+              <button type="submit" class="btn-outline btn-lg">Save Paper</button>
+              <button type="button" id="makerSaveAndSitBtn" class="btn-primary btn-lg">Save &amp; Sit Now</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- WEDNESDAY TEST RUNNER -->
+      <div id="wedRunnerWrap" class="panel runner-panel hidden">
+        <div class="row-between">
+          <div>
+            <strong class="panel-title" id="wedRunnerTitle">Wednesday Vocab Test</strong>
+            <div class="runner-meta">
+              <span id="wedProgressText">Question 1 of 20</span>
+              <span id="wedLiveScoreText">Score: 0 / 0</span>
+            </div>
+          </div>
+          <button id="exitWedRunnerBtn" class="btn-text" type="button">Exit</button>
+        </div>
+
+        <div class="runner-prompt">
+          <div id="wedPromptMeta" class="card-meta"></div>
+          <div id="wedPromptWord" class="card-headword">aedifico</div>
+          <div id="wedPromptSub" class="card-grammar"></div>
+        </div>
+
+        <div id="wedMcqGrid" class="mcq-grid hidden"></div>
+
+        <form id="wedTypeForm" class="type-row hidden">
+          <input id="wedTypeInput" type="text" class="field-input" placeholder="Type your answer..." autocomplete="off" />
+          <button id="wedTypeSubmitBtn" class="btn-primary" type="submit">Submit</button>
+        </form>
+
+        <div id="wedFeedbackBar" class="feedback-bar hidden">
+          <div id="wedFeedbackMsg"></div>
+          <button id="wedNextBtn" class="btn-primary" type="button">Next</button>
+        </div>
+      </div>
+
+      <!-- STRUCTURED EXAM RUNNER -->
+      <div id="examPaperWrap" class="panel exam-paper-panel hidden">
+        <div class="row-between exam-head">
+          <div>
+            <h2 class="section-serif" id="examPaperTitleHeading">Exam</h2>
+            <p class="text-muted" id="examPaperDateLine"></p>
+          </div>
+          <div class="btn-row">
+            <span id="examTimerBadge" class="timer-badge hidden">15:00</span>
+            <button id="cancelExamBtn" class="btn-text" type="button">Exit</button>
+          </div>
+        </div>
+
+        <form id="examPaperForm">
+          <div id="examQuestionsContainer"></div>
+          <div class="maker-footer" style="margin-top: 26px;">
+            <span></span>
+            <button type="submit" class="btn-primary btn-lg">Submit &amp; Mark Exam</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- GRADED RESULT VIEW -->
+      <div id="testResultWrap" class="panel result-panel hidden">
+        <div class="result-top">
+          <p class="text-muted" id="resultTypeLabel">Result Recorded</p>
+          <h2 class="display-serif" id="resultScoreHeading" style="margin-top: 6px;">18 / 20 (90%)</h2>
+          <p id="resultGradeLine" class="text-muted"></p>
+          <div class="center-actions">
+            <button id="reviseMissedFromResultBtn" class="btn-primary" type="button">Revise Missed Words</button>
+            <button id="backToTestsBtn" class="btn-outline" type="button">Back to Papers</button>
+          </div>
+        </div>
+        <div id="resultBreakdownList" class="breakdown-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: STUDY PLAN ==================== -->
+    <section id="tab-plan" class="page-view" aria-label="Study Plan Generator">
+      <div class="hero-header">
+        <div>
+          <h1 class="display-serif">Study Plan</h1>
+          <p class="hero-sub">Pick words from the list, load a saved Wednesday test, or scan a photo to generate your day-by-day revision schedule.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel stack-panel">
+          <h3 class="panel-title">Choose from the 450 List</h3>
+          <p class="text-muted">Currently chosen: <strong id="planSelectedCount">0 words</strong>. Or load a prepared test directly.</p>
+          <div class="btn-row">
+            <button id="planPickBtn" class="btn-outline" type="button">Choose Words</button>
+            <select id="planLoadPaperSelect" class="field-select" aria-label="Load words from a saved paper">
+              <option value="">Load Saved Test / Exam...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel stack-panel">
+          <h3 class="panel-title">Scan Photo or File</h3>
+          <p class="text-muted">Upload a phone photo, screenshot, PDF, Excel, or Word list and confirm every matched word.</p>
+          <div class="btn-row">
+            <button id="planScanPhotoBtn" class="btn-primary" type="button">Open Photo &amp; File Analyser</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel plan-date-panel">
+        <div class="date-controls">
+          <label for="planTargetDate" class="field-label">Ready By Date</label>
+          <div class="btn-row">
+            <input id="planTargetDate" type="date" class="field-date" />
+            <button class="sub-chip date-quick-btn" data-quick="wednesday" type="button">Next Wednesday</button>
+            <button class="sub-chip date-quick-btn" data-quick="7" type="button">7 Days</button>
+            <button class="sub-chip date-quick-btn" data-quick="14" type="button">14 Days</button>
+            <button class="sub-chip date-quick-btn" data-quick="2028" type="button">May 2028</button>
+          </div>
+        </div>
+        <button id="generatePlanBtn" class="btn-primary btn-lg" type="button">Generate Schedule</button>
+      </div>
+
+      <div id="planResultArea" class="hidden">
+        <div class="metrics-row">
+          <div class="panel metric-card"><span class="text-muted">Selected</span><div class="metric-val" id="planStatTotal">0</div></div>
+          <div class="panel metric-card"><span class="text-muted">Mastered</span><div class="metric-val c-sage" id="planStatMastered">0</div></div>
+          <div class="panel metric-card"><span class="text-muted">Remaining</span><div class="metric-val c-coral" id="planStatLeft">0</div></div>
+          <div class="panel metric-card"><span class="text-muted">Daily Target</span><div class="metric-val c-blue" id="planStatPace">0 / day</div></div>
+        </div>
+        <p id="planAdviceLine" class="plan-advice"></p>
+        <div id="planDaysList" class="days-grid"></div>
+      </div>
+    </section>
+
+    <!-- Very subtle, unobtrusive footer link for Terms & Data Policy -->
+    <footer class="quiet-footer">
+      <span>Habs GCSE Vocab List (2028 Exam)</span>
+      <span>&middot;</span>
+      <button id="openTermsFooterBtn" class="quiet-link" type="button">Terms &amp; Data Policy</button>
+    </footer>
+  </main>
+
+  <!-- ==================== MODAL 1: HABS EMAIL LOGIN & ACCOUNTS ==================== -->
+  <div id="usersModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="usersModalTitle">
+    <div class="modal-box modal-lg">
+      <div class="row-between">
+        <div>
+          <h2 id="usersModalTitle" class="section-serif">Habs Account Sign In</h2>
+          <p class="text-muted">Sign in with your <strong>@habselstree.org.uk</strong> email to save your revision, Wednesday tests, and exam scores.</p>
+        </div>
+        <button id="closeUsersModalBtn" class="btn-text" type="button">Close</button>
+      </div>
+
+      <!-- Step 1: Email Entry -->
+      <form id="authRequestForm" class="auth-panel">
+        <div class="auth-grid">
+          <div class="form-field">
+            <label for="authEmailInput" class="field-label">Habs Email Address</label>
+            <input id="authEmailInput" type="email" class="field-input compact-in" placeholder="firstname.lastname@habselstree.org.uk" required />
+          </div>
+          <div class="form-field">
+            <label for="authNameInput" class="field-label">Your Name</label>
+            <input id="authNameInput" type="text" class="field-input compact-in" placeholder="e.g. Harry" />
+          </div>
+          <div class="form-field">
+            <label for="authRoleSelect" class="field-label">Role</label>
+            <select id="authRoleSelect" class="field-select full-w">
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="auth-bottom-row">
+          <label class="quiet-terms-check">
+            <input id="authTermsCheckbox" type="checkbox" class="row-check" />
+            <span>I accept the <button id="openTermsFromAuthBtn" class="quiet-link inline-link" type="button">Terms &amp; Data Policy</button></span>
+          </label>
+          <button type="submit" class="btn-primary" id="authSendCodeBtn">Send Verification Email</button>
+        </div>
+        <div id="authErrorLine" class="auth-error hidden"></div>
+      </form>
+
+      <!-- Step 2: 6-Digit Verification Code & Email Preview -->
+      <div id="authVerifyPanel" class="auth-panel hidden">
+        <div class="row-between">
+          <div>
+            <strong class="panel-title">Enter 6-Digit Code from Habs Classics App</strong>
+            <p class="text-muted" id="authVerifySubtitle">Sent to your Habs inbox.</p>
+          </div>
+          <button id="authChangeEmailBtn" class="btn-text" type="button">Change Email</button>
+        </div>
+
+        <form id="authVerifyForm" class="type-row" style="margin-top: 10px;">
+          <input id="authCodeInput" type="text" inputmode="numeric" maxlength="6" class="field-input code-input" placeholder="6-digit code" autocomplete="one-time-code" required />
+          <button type="submit" class="btn-primary">Verify &amp; Sign In</button>
+        </form>
+
+        <div id="authVerifyError" class="auth-error hidden"></div>
+
+        <div id="emailPreviewSection" class="email-preview-wrap hidden">
+          <div class="row-between">
+            <span class="text-muted">Live inbox sender not connected yet (showing email preview from <strong>Habs Classics App</strong>)</span>
+            <button id="toggleEmailPreviewBtn" class="btn-text" type="button">Open Personalised Email</button>
+          </div>
+          <iframe id="emailPreviewFrame" class="email-iframe hidden" title="Personalised Verification Email Preview" sandbox=""></iframe>
+        </div>
+      </div>
+
+      <!-- Collapsible Live Email Delivery Setup (Gmail SMTP / Outlook / Resend) -->
+      <details id="mailConfigDrawer" class="mail-setup-drawer">
+        <summary class="row-between mail-setup-summary">
+          <span>Real Inbox Delivery: <strong id="mailStatusLabel">Not Connected (Preview Mode)</strong></span>
+          <span class="text-muted">Configure Gmail / Outlook / Resend</span>
+        </summary>
+        <form id="mailConfigForm" class="mail-setup-form">
+          <div class="mail-preset-row">
+            <button type="button" class="sub-chip active" data-mail-preset="gmail">Gmail App Password</button>
+            <button type="button" class="sub-chip" data-mail-preset="outlook">Outlook / Office 365</button>
+            <button type="button" class="sub-chip" data-mail-preset="resend">Resend API</button>
+          </div>
+
+          <div id="mailSmtpFields" class="auth-grid">
+            <div class="form-field">
+              <label for="mailHostInput" class="text-muted">SMTP Server</label>
+              <input id="mailHostInput" type="text" class="field-input compact-in" value="smtp.gmail.com" />
+            </div>
+            <div class="form-field">
+              <label for="mailUserInput" class="text-muted">Sender Email</label>
+              <input id="mailUserInput" type="email" class="field-input compact-in" placeholder="yourname@gmail.com" />
+            </div>
+            <div class="form-field">
+              <label for="mailPassInput" class="text-muted">App Password</label>
+              <input id="mailPassInput" type="password" class="field-input compact-in" placeholder="16-character app password" />
+            </div>
+          </div>
+
+          <div id="mailResendFields" class="auth-grid hidden">
+            <div class="form-field">
+              <label for="mailResendKeyInput" class="text-muted">Resend API Key</label>
+              <input id="mailResendKeyInput" type="password" class="field-input compact-in" placeholder="re_..." />
+            </div>
+            <div class="form-field">
+              <label for="mailResendFromInput" class="text-muted">Verified From Address</label>
+              <input id="mailResendFromInput" type="text" class="field-input compact-in" value="onboarding@resend.dev" />
+            </div>
+          </div>
+
+          <div class="row-between">
+            <span id="mailConfigMsg" class="text-muted">Connect Gmail (using a Google App Password) or Resend to deliver verification codes directly to real @habselstree.org.uk inboxes from Habs Classics App.</span>
+            <button type="submit" class="btn-outline" id="saveMailConfigBtn">Save Email Sender</button>
+          </div>
+        </form>
+      </details>
+
+      <!-- Signed-in Account Overview -->
+      <div id="signedInAccountPanel" class="auth-panel hidden">
+        <div class="row-between">
+          <div>
+            <strong class="panel-title" id="signedInName">Student</strong>
+            <span class="tag-pill tag-sage" id="signedInEmailBadge" style="margin-left: 8px;"></span>
+            <p class="text-muted" id="signedInStatsLine"></p>
+          </div>
+          <div class="btn-row">
+            <button id="authLogoutBtn" class="btn-outline" type="button">Sign Out</button>
+            <button id="authDeleteAccountBtn" class="btn-text btn-danger-text" type="button">Delete Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher-Only Class Progress Section -->
+      <div id="teacherClassSection" class="hidden">
+        <div class="accounts-divider" style="margin-bottom: 10px;">
+          <span class="text-muted">Class Progress Overview (Teacher View)</span>
+        </div>
+        <div id="usersDirectoryList" class="users-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: SUBTLE TERMS & AI DATA POLICY ==================== -->
+  <div id="termsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal-box">
+      <div class="row-between">
+        <h2 id="termsModalTitle" class="section-serif">Terms &amp; Data Policy</h2>
+        <button id="closeTermsModalBtn" class="btn-text" type="button">Close</button>
+      </div>
+      <div class="terms-body">
+        <p><strong>1. Educational Revision Only.</strong> Habs GCSE Vocab List (2028 Exam) is a study and revision tool built strictly around the official 2028 OCR GCSE Latin Defined and Restricted vocabulary lists.</p>
+        <p><strong>2. Local Processing &amp; Zero External AI Data Misuse.</strong> All revision progress, Wednesday test scores, exams, and uploaded photos or worksheets are processed locally on-device using built-in optical text recognition. No student personal information, Habs email addresses, test results, or uploaded images are sent to external AI servers or used to train third-party AI models.</p>
+        <p><strong>3. School Policies &amp; Academic Honesty.</strong> Use of this app must follow Haberdashers' Elstree Schools' ICT Acceptable Use and Academic Integrity policies. Do not use revision tools during supervised assessments or exams.</p>
+        <p><strong>4. Minimal Data &amp; Account Deletion.</strong> Only your <code>@habselstree.org.uk</code> email, chosen display name, and study records are stored locally. You can remove your account and all saved data at any time from the Account menu.</p>
+        <p><strong>5. Disclaimer &amp; Limitation of Liability.</strong> This application is an independently created study aid provided on an "as is" and "as available" basis by Harry Bernstein. While reasonable care has been taken to reflect the official 2028 OCR GCSE Latin vocabulary accurately, Harry Bernstein makes no warranties of any kind and accepts no responsibility or liability for any errors, omissions, technical faults, loss of saved data, examination outcomes, academic grades, or any misuse of this application by users. Users remain solely responsible for verifying their revision against official OCR specifications and complying with school policies.</p>
+        <p class="text-muted">Independent student/class study resource. Not officially endorsed by OCR.</p>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <button id="acceptTermsAndCloseBtn" class="btn-primary" type="button">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SMART PHOTO & FILE ANALYSER ==================== -->
+  <div id="photoAnalyserModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="analyserTitle">
+    <div class="modal-box modal-xl">
+      <div class="row-between">
+        <h2 id="analyserTitle" class="section-serif">Photo &amp; File Analyser</h2>
+        <button id="closeAnalyserBtn" class="btn-text" type="button">Close</button>
+      </div>
+
+      <div class="analyser-input-bar">
+        <label id="analyserDropzone" class="drop-zone" for="analyserFileInput">
+          <input id="analyserFileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.heic,.pdf,.xlsx,.csv,.tsv,.txt,.docx" hidden />
+          <strong>Click or drop a photo, screenshot, PDF, Excel, Word, or text file</strong>
+          <span class="text-muted">Enhances contrast locally and matches against the 450 official GCSE Latin words</span>
+        </label>
+        <div class="paste-inline">
+          <textarea id="analyserPasteInput" class="field-textarea" rows="2" placeholder="Or paste a word list here and click Scan Text..."></textarea>
+          <button id="analyserScanTextBtn" class="btn-outline" type="button">Scan Text</button>
+        </div>
+      </div>
+
+      <div id="analyserStatusLine" class="status-banner hidden"></div>
+
+      <div id="analyserReviewGrid" class="analyser-review hidden">
+        <div class="analyser-left">
+          <div id="analyserImgWrap" class="preview-img-box hidden">
+            <img id="analyserPreviewImg" alt="Uploaded vocabulary sheet preview" />
+          </div>
+          <details class="raw-text-details">
+            <summary>View scanned text</summary>
+            <pre id="analyserRawText" class="raw-text-pre"></pre>
+          </details>
+        </div>
+
+        <div class="analyser-right">
+          <div class="row-between">
+            <strong class="panel-title">Matched Words (<span id="analyserMatchedCount">0</span>)</strong>
+            <div class="btn-row">
+              <button id="analyserSelectAllBtn" class="btn-text" type="button">All</button>
+              <button id="analyserClearBtn" class="btn-text" type="button">None</button>
+            </div>
+          </div>
+
+          <div class="quick-add-wrap">
+            <input id="analyserQuickAddInput" type="search" class="field-input compact-in" placeholder="Missed a word? Type Latin or English to add it..." autocomplete="off" />
+            <div id="analyserQuickSuggestions" class="quick-suggestions hidden"></div>
+          </div>
+
+          <div id="analyserMatchesList" class="analyser-matches-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="text-muted">Only verified words from the attached 2028 GCSE list are added.</span>
+        <button id="analyserConfirmBtn" class="btn-primary btn-lg" type="button" disabled>Confirm 0 Words</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: WORD PICKER ==================== -->
+  <div id="wordPickerModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+    <div class="modal-box modal-lg">
+      <div class="row-between">
+        <h2 id="pickerModalTitle" class="section-serif">Select Vocabulary</h2>
+        <button id="closePickerModalBtn" class="btn-text" type="button">Close</button>
+      </div>
+
+      <div class="picker-filters">
+        <input id="pickerSearchInput" type="search" class="field-input compact-in" placeholder="Search Latin or English..." />
+        <select id="pickerPosSelect" class="field-select">
+          <option value="all">All Types</option>
+          <option value="restricted">Eng to Lat (125)</option>
+          <option value="verb">Verbs</option>
+          <option value="noun">Nouns</option>
+          <option value="adjective">Adjectives</option>
+          <option value="adverb">Adverbs</option>
+          <option value="preposition">Prepositions</option>
+          <option value="pronoun">Pronouns</option>
+          <option value="conjunction">Conjunctions</option>
+        </select>
+      </div>
+
+      <div class="row-between picker-range-row">
+        <div class="inline-field">
+          <span class="text-muted">Range</span>
+          <input id="rangeFromInput" type="number" min="1" max="450" value="1" class="range-input" />
+          <span class="text-muted">to</span>
+          <input id="rangeToInput" type="number" min="1" max="450" value="25" class="range-input" />
+          <button id="addRangeBtn" class="btn-text" type="button">Add Range</button>
+        </div>
+        <div class="inline-field">
+          <button id="pickerSelectFilteredBtn" class="btn-text" type="button">Add Shown</button>
+          <button id="pickerClearAllBtn" class="btn-text" type="button">Clear</button>
+          <span class="tag-pill">Selected: <strong id="pickerModalCount">0</strong></span>
+        </div>
+      </div>
+
+      <div id="pickerWordsList" class="picker-list"></div>
+
+      <div class="modal-footer">
+        <span></span>
+        <button id="applyPickerBtn" class="btn-primary btn-lg" type="button">Save Selection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE SHEET ==================== -->
+  <section id="printableSheet" class="print-only"></section>
+
+  <script src="vocab_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
