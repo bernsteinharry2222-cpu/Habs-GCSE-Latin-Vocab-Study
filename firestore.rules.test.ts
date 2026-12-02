@@ -1,0 +1,181 @@
+/**
+ * Security Rules Verification Specification for Habs GCSE Vocab List (2028 Exam)
+ * Verifies that all "Dirty Dozen" adversarial payloads are rejected with PERMISSION_DENIED.
+ */
+
+export interface DirtyDozenCase {
+  id: number;
+  name: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  path: string;
+  auth: { uid: string; email: string; email_verified: boolean } | null;
+  payload?: Record<string, unknown>;
+  expected: 'PERMISSION_DENIED';
+}
+
+export const DIRTY_DOZEN_TESTS: DirtyDozenCase[] = [
+  {
+    id: 1,
+    name: 'Privilege Escalation on Signup (role: teacher)',
+    operation: 'create',
+    path: '/users/userA',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: {
+      uid: 'userA',
+      displayName: 'Alice',
+      email: 'a@example.com',
+      role: 'teacher',
+      acceptedTerms: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Role Self-Promotion on Update',
+    operation: 'update',
+    path: '/users/userA',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: { role: 'teacher' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Shadow Field Injection on Paper Create',
+    operation: 'create',
+    path: '/papers/p-shadow-1',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: {
+      id: 'p-shadow-1',
+      ownerId: 'userA',
+      ownerName: 'Alice',
+      shared: false,
+      kind: 'wednesday',
+      name: 'Week 1',
+      scheduledDate: '2026-12-09',
+      wordIds: [1, 2, 3],
+      config: { wedCount: 10 },
+      isOfficial: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Cross-User PII Read',
+    operation: 'get',
+    path: '/users/userA',
+    auth: { uid: 'userB', email: 'b@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Unverified Email Admin Spoof',
+    operation: 'list',
+    path: '/users',
+    auth: { uid: 'spoof', email: 'bernsteinharry2222@gmail.com', email_verified: false },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'ID Poisoning with Invalid Characters / Oversize ID',
+    operation: 'create',
+    path: '/papers/' + 'a'.repeat(150),
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: { id: 'a'.repeat(150), ownerId: 'userA' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Owner Spoofing on Paper Create',
+    operation: 'create',
+    path: '/papers/p-spoof-1',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: {
+      id: 'p-spoof-1',
+      ownerId: 'userB',
+      ownerName: 'Bob',
+      shared: false,
+      kind: 'wednesday',
+      name: 'Spoofed',
+      scheduledDate: '2026-12-09',
+      wordIds: [1],
+      config: {},
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Immutable ownerId/createdAt Tampering on Update',
+    operation: 'update',
+    path: '/papers/p-owned-1',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: { ownerId: 'userB' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Client Timestamp Forgery',
+    operation: 'create',
+    path: '/papers/p-time-1',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: {
+      id: 'p-time-1',
+      ownerId: 'userA',
+      ownerName: 'Alice',
+      shared: false,
+      kind: 'exam',
+      name: 'Forged Time',
+      scheduledDate: '2026-12-09',
+      wordIds: [1],
+      config: {},
+      createdAt: '2020-01-01T00:00:00Z',
+      updatedAt: '2020-01-01T00:00:00Z',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Array Overflow & Element Type Poisoning',
+    operation: 'create',
+    path: '/papers/p-arr-1',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: {
+      id: 'p-arr-1',
+      ownerId: 'userA',
+      ownerName: 'Alice',
+      shared: false,
+      kind: 'wednesday',
+      name: 'Bad Array',
+      scheduledDate: '2026-12-09',
+      wordIds: ['not-an-int'],
+      config: {},
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Orphaned Progress Write Without Parent User Doc',
+    operation: 'create',
+    path: '/users/orphanUid/private/progress',
+    auth: { uid: 'orphanUid', email: 'orphan@example.com', email_verified: true },
+    payload: {
+      ownerId: 'orphanUid',
+      wordStats: {},
+      selectedIds: [],
+      targetDate: '2026-12-09',
+      studyPlan: null,
+      testHistory: [],
+      revisionLog: [],
+      masteredCount: 0,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Non-Owner Update on Shared Paper / Client Write to Admins',
+    operation: 'create',
+    path: '/admins/userA',
+    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
+    payload: { uid: 'userA' },
+    expected: 'PERMISSION_DENIED',
+  },
+];

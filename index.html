@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Habs GCSE Vocab List (2028 Exam)</title>
-  <link rel="stylesheet" href="fonts/fonts.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="description" content="OCR GCSE Latin 2028 vocabulary trainer with flashcards, Wednesday tests, exam maker, study planner, photo scanner, and Firebase cloud sync." />
+  <meta property="og:title" content="Habs GCSE Vocab List (2028 Exam)" />
+  <meta property="og:description" content="OCR GCSE Latin 2028 vocabulary trainer with flashcards, Wednesday tests, exam maker, study planner, photo scanner, and Firebase cloud sync." />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <!-- Clean Minimal Header (No Logo) -->
@@ -26,7 +29,18 @@
 
         <span class="header-vline" aria-hidden="true"></span>
 
-        <button id="openUsersModalBtn" class="profile-btn" type="button" title="Sign in with @habselstree.org.uk or switch profile">
+        <button id="headerShareBtn" class="header-share-btn" type="button" title="Copy link to share this app with others">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Share</span>
+        </button>
+
+        <button id="openUsersModalBtn" class="profile-btn" type="button" title="Sign in with Google to sync progress across devices">
           <span class="profile-dot" id="profileStatusDot"></span>
           <span id="activeUserNameLabel">Sign In</span>
           <span id="activeUserMasteryMini" class="profile-count">0/450</span>
@@ -310,7 +324,7 @@
         <div class="panel history-panel">
           <div class="row-between">
             <h3 class="panel-title">Recent Scores for <span id="historyUserName">Guest</span></h3>
-            <button id="openUsersFromHistoryBtn" class="btn-text" type="button">Switch Account / Progress</button>
+            <button id="openUsersFromHistoryBtn" class="btn-text" type="button">Account &amp; Sync</button>
           </div>
           <div id="userHistoryList" class="history-list"></div>
         </div>
@@ -338,7 +352,7 @@
 
               <div class="form-field">
                 <label for="makerNameInput" class="field-label">Paper Name</label>
-                <input id="makerNameInput" type="text" class="field-input" placeholder="e.g. Wednesday Week 5 Verbs A to F" required />
+                <input id="makerNameInput" type="text" class="field-input" maxlength="100" placeholder="e.g. Wednesday Week 5 Verbs A to F" required />
               </div>
 
               <div class="form-field">
@@ -349,7 +363,7 @@
 
             <label class="checkbox-inline">
               <input id="makerSharedCheck" type="checkbox" class="row-check" />
-              <span>Share this prepared paper across all signed-in Habs accounts</span>
+              <span>Share this prepared paper with all signed-in users</span>
             </label>
           </div>
 
@@ -567,7 +581,6 @@
       </div>
     </section>
 
-    <!-- Very subtle, unobtrusive footer link for Terms & Data Policy -->
     <footer class="quiet-footer">
       <span>Habs GCSE Vocab List (2028 Exam)</span>
       <span>&middot;</span>
@@ -575,145 +588,78 @@
     </footer>
   </main>
 
-  <!-- ==================== MODAL 1: HABS EMAIL LOGIN & ACCOUNTS ==================== -->
+  <!-- ==================== MODAL 1: FIREBASE GOOGLE ACCOUNT & SHARE ==================== -->
   <div id="usersModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="usersModalTitle">
     <div class="modal-box modal-lg">
       <div class="row-between">
         <div>
-          <h2 id="usersModalTitle" class="section-serif">Habs Account Sign In</h2>
-          <p class="text-muted">Sign in with your <strong>@habselstree.org.uk</strong> email to save your revision, Wednesday tests, and exam scores.</p>
+          <h2 id="usersModalTitle" class="section-serif">Account &amp; Cloud Sync</h2>
+          <p class="text-muted">Sign in with Google to save your revision progress, Wednesday tests, and exam scores across devices.</p>
         </div>
         <button id="closeUsersModalBtn" class="btn-text" type="button">Close</button>
       </div>
 
-      <!-- Step 1: Email Entry -->
-      <form id="authRequestForm" class="auth-panel">
-        <div class="auth-grid">
-          <div class="form-field">
-            <label for="authEmailInput" class="field-label">Habs Email Address</label>
-            <input id="authEmailInput" type="email" class="field-input compact-in" placeholder="firstname.lastname@habselstree.org.uk" required />
-          </div>
-          <div class="form-field">
-            <label for="authNameInput" class="field-label">Your Name</label>
-            <input id="authNameInput" type="text" class="field-input compact-in" placeholder="e.g. Harry" />
-          </div>
-          <div class="form-field">
-            <label for="authRoleSelect" class="field-label">Role</label>
-            <select id="authRoleSelect" class="field-select full-w">
-              <option value="student">Student</option>
-              <option value="teacher">Teacher</option>
-            </select>
-          </div>
-        </div>
-
+      <!-- Signed-out Google Sign-In Panel -->
+      <div id="authSignInPanel" class="auth-panel">
         <div class="auth-bottom-row">
           <label class="quiet-terms-check">
-            <input id="authTermsCheckbox" type="checkbox" class="row-check" />
+            <input id="authTermsCheckbox" type="checkbox" class="row-check" checked />
             <span>I accept the <button id="openTermsFromAuthBtn" class="quiet-link inline-link" type="button">Terms &amp; Data Policy</button></span>
           </label>
-          <button type="submit" class="btn-primary" id="authSendCodeBtn">Send Verification Email</button>
+          <button type="button" class="btn-google" id="googleSignInBtn">
+            <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.29A7.22 7.22 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+              <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+            </svg>
+            <span id="googleSignInBtnLabel">Sign in with Google</span>
+          </button>
         </div>
         <div id="authErrorLine" class="auth-error hidden"></div>
-      </form>
-
-      <!-- Step 2: 6-Digit Verification Code & Email Preview -->
-      <div id="authVerifyPanel" class="auth-panel hidden">
-        <div class="row-between">
-          <div>
-            <strong class="panel-title">Enter 6-Digit Code from Habs Classics App</strong>
-            <p class="text-muted" id="authVerifySubtitle">Sent to your Habs inbox.</p>
-          </div>
-          <button id="authChangeEmailBtn" class="btn-text" type="button">Change Email</button>
-        </div>
-
-        <form id="authVerifyForm" class="type-row" style="margin-top: 10px;">
-          <input id="authCodeInput" type="text" inputmode="numeric" maxlength="6" class="field-input code-input" placeholder="6-digit code" autocomplete="one-time-code" required />
-          <button type="submit" class="btn-primary">Verify &amp; Sign In</button>
-        </form>
-
-        <div id="authVerifyError" class="auth-error hidden"></div>
-
-        <div id="emailPreviewSection" class="email-preview-wrap hidden">
-          <div class="row-between">
-            <span class="text-muted">Live inbox sender not connected yet (showing email preview from <strong>Habs Classics App</strong>)</span>
-            <button id="toggleEmailPreviewBtn" class="btn-text" type="button">Open Personalised Email</button>
-          </div>
-          <iframe id="emailPreviewFrame" class="email-iframe hidden" title="Personalised Verification Email Preview" sandbox=""></iframe>
-        </div>
       </div>
-
-      <!-- Collapsible Live Email Delivery Setup (Gmail SMTP / Outlook / Resend) -->
-      <details id="mailConfigDrawer" class="mail-setup-drawer">
-        <summary class="row-between mail-setup-summary">
-          <span>Real Inbox Delivery: <strong id="mailStatusLabel">Not Connected (Preview Mode)</strong></span>
-          <span class="text-muted">Configure Gmail / Outlook / Resend</span>
-        </summary>
-        <form id="mailConfigForm" class="mail-setup-form">
-          <div class="mail-preset-row">
-            <button type="button" class="sub-chip active" data-mail-preset="gmail">Gmail App Password</button>
-            <button type="button" class="sub-chip" data-mail-preset="outlook">Outlook / Office 365</button>
-            <button type="button" class="sub-chip" data-mail-preset="resend">Resend API</button>
-          </div>
-
-          <div id="mailSmtpFields" class="auth-grid">
-            <div class="form-field">
-              <label for="mailHostInput" class="text-muted">SMTP Server</label>
-              <input id="mailHostInput" type="text" class="field-input compact-in" value="smtp.gmail.com" />
-            </div>
-            <div class="form-field">
-              <label for="mailUserInput" class="text-muted">Sender Email</label>
-              <input id="mailUserInput" type="email" class="field-input compact-in" placeholder="yourname@gmail.com" />
-            </div>
-            <div class="form-field">
-              <label for="mailPassInput" class="text-muted">App Password</label>
-              <input id="mailPassInput" type="password" class="field-input compact-in" placeholder="16-character app password" />
-            </div>
-          </div>
-
-          <div id="mailResendFields" class="auth-grid hidden">
-            <div class="form-field">
-              <label for="mailResendKeyInput" class="text-muted">Resend API Key</label>
-              <input id="mailResendKeyInput" type="password" class="field-input compact-in" placeholder="re_..." />
-            </div>
-            <div class="form-field">
-              <label for="mailResendFromInput" class="text-muted">Verified From Address</label>
-              <input id="mailResendFromInput" type="text" class="field-input compact-in" value="onboarding@resend.dev" />
-            </div>
-          </div>
-
-          <div class="row-between">
-            <span id="mailConfigMsg" class="text-muted">Connect Gmail (using a Google App Password) or Resend to deliver verification codes directly to real @habselstree.org.uk inboxes from Habs Classics App.</span>
-            <button type="submit" class="btn-outline" id="saveMailConfigBtn">Save Email Sender</button>
-          </div>
-        </form>
-      </details>
 
       <!-- Signed-in Account Overview -->
       <div id="signedInAccountPanel" class="auth-panel hidden">
         <div class="row-between">
           <div>
-            <strong class="panel-title" id="signedInName">Student</strong>
+            <strong class="panel-title" id="signedInName">Scholar</strong>
             <span class="tag-pill tag-sage" id="signedInEmailBadge" style="margin-left: 8px;"></span>
             <p class="text-muted" id="signedInStatsLine"></p>
           </div>
           <div class="btn-row">
             <button id="authLogoutBtn" class="btn-outline" type="button">Sign Out</button>
-            <button id="authDeleteAccountBtn" class="btn-text btn-danger-text" type="button">Delete Account</button>
+            <button id="authDeleteAccountBtn" class="btn-text btn-danger-text" type="button">Delete Data</button>
           </div>
+        </div>
+
+        <form id="displayNameForm" class="display-name-row">
+          <input id="displayNameInput" type="text" class="field-input compact-in" maxlength="80" placeholder="Display name" style="flex: 1;" />
+          <button type="submit" class="btn-outline" id="saveDisplayNameBtn">Update Name</button>
+        </form>
+      </div>
+
+      <!-- Share With Classmates Panel -->
+      <div class="share-panel">
+        <strong class="panel-title">Share with Classmates &amp; Teachers</strong>
+        <p class="text-muted" style="margin: 0;">Send this link so anyone can revise the 450 OCR words, sign in with Google, and access shared Wednesday tests and practice exams.</p>
+        <div class="share-url-row">
+          <input id="shareUrlInput" type="text" class="field-input compact-in share-url-input" readonly aria-label="Shareable app link" />
+          <button id="copyShareUrlBtn" class="btn-primary" type="button">Copy Link</button>
         </div>
       </div>
 
-      <!-- Teacher-Only Class Progress Section -->
+      <!-- Admin Class Progress Section -->
       <div id="teacherClassSection" class="hidden">
         <div class="accounts-divider" style="margin-bottom: 10px;">
-          <span class="text-muted">Class Progress Overview (Teacher View)</span>
+          <span class="text-muted">Class Progress Overview</span>
         </div>
         <div id="usersDirectoryList" class="users-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: SUBTLE TERMS & AI DATA POLICY ==================== -->
+  <!-- ==================== MODAL 2: TERMS & DATA POLICY ==================== -->
   <div id="termsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
     <div class="modal-box">
       <div class="row-between">
@@ -722,9 +668,9 @@
       </div>
       <div class="terms-body">
         <p><strong>1. Educational Revision Only.</strong> Habs GCSE Vocab List (2028 Exam) is a study and revision tool built strictly around the official 2028 OCR GCSE Latin Defined and Restricted vocabulary lists.</p>
-        <p><strong>2. Local Processing &amp; Zero External AI Data Misuse.</strong> All revision progress, Wednesday test scores, exams, and uploaded photos or worksheets are processed locally on-device using built-in optical text recognition. No student personal information, Habs email addresses, test results, or uploaded images are sent to external AI servers or used to train third-party AI models.</p>
+        <p><strong>2. Cloud Sync &amp; Privacy.</strong> When you sign in with Google, your display name, email, vocabulary mastery, study plans, and saved Wednesday tests/exams are stored securely in Firebase so they sync across your devices. Uploaded photos are scanned locally in your browser.</p>
         <p><strong>3. School Policies &amp; Academic Honesty.</strong> Use of this app must follow Haberdashers' Elstree Schools' ICT Acceptable Use and Academic Integrity policies. Do not use revision tools during supervised assessments or exams.</p>
-        <p><strong>4. Minimal Data &amp; Account Deletion.</strong> Only your <code>@habselstree.org.uk</code> email, chosen display name, and study records are stored locally. You can remove your account and all saved data at any time from the Account menu.</p>
+        <p><strong>4. Minimal Data &amp; Account Deletion.</strong> Only your Google account email, chosen display name, and study records are stored. You can remove your saved data at any time from the Account menu.</p>
         <p><strong>5. Disclaimer &amp; Limitation of Liability.</strong> This application is an independently created study aid provided on an "as is" and "as available" basis by Harry Bernstein. While reasonable care has been taken to reflect the official 2028 OCR GCSE Latin vocabulary accurately, Harry Bernstein makes no warranties of any kind and accepts no responsibility or liability for any errors, omissions, technical faults, loss of saved data, examination outcomes, academic grades, or any misuse of this application by users. Users remain solely responsible for verifying their revision against official OCR specifications and complying with school policies.</p>
         <p class="text-muted">Independent student/class study resource. Not officially endorsed by OCR.</p>
       </div>
@@ -747,7 +693,7 @@
         <label id="analyserDropzone" class="drop-zone" for="analyserFileInput">
           <input id="analyserFileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.heic,.pdf,.xlsx,.csv,.tsv,.txt,.docx" hidden />
           <strong>Click or drop a photo, screenshot, PDF, Excel, Word, or text file</strong>
-          <span class="text-muted">Enhances contrast locally and matches against the 450 official GCSE Latin words</span>
+          <span class="text-muted">Scans text and matches against the 450 official GCSE Latin words</span>
         </label>
         <div class="paste-inline">
           <textarea id="analyserPasteInput" class="field-textarea" rows="2" placeholder="Or paste a word list here and click Scan Text..."></textarea>
@@ -787,7 +733,7 @@
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted">Only verified words from the attached 2028 GCSE list are added.</span>
+        <span class="text-muted">Only verified words from the 2028 GCSE list are added.</span>
         <button id="analyserConfirmBtn" class="btn-primary btn-lg" type="button" disabled>Confirm 0 Words</button>
       </div>
     </div>
@@ -840,10 +786,13 @@
     </div>
   </div>
 
+  <!-- ==================== IN-APP TOAST NOTIFICATION ==================== -->
+  <div id="appToast" class="app-toast hidden no-print" role="status" aria-live="polite"></div>
+
   <!-- ==================== PRINTABLE SHEET ==================== -->
   <section id="printableSheet" class="print-only"></section>
 
-  <script src="vocab_data.js"></script>
-  <script src="app.js"></script>
+  <script src="/vocab_data.js"></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

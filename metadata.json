@@ -1,0 +1,8 @@
+{
+  "name": "Habs GCSE Vocab List (2028 Exam)",
+  "description": "OCR GCSE Latin 2028 vocabulary trainer with flashcards, Wednesday tests, exam maker, study planner, photo scanner, and Firebase cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

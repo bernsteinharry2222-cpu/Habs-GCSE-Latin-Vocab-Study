@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES & IDENTITY HELPERS ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'bernsteinharry2222@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidIsoDate(val) {
+      return val is string && val.size() <= 20 && val.matches('^(\\d{4}-\\d{2}-\\d{2})?$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidUserProfileFields(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'acceptedTerms', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'acceptedTerms', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.role is string && (data.role == 'student' || data.role == 'teacher')
+        && data.acceptedTerms is bool && data.acceptedTerms == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidUserProfileCreate(data, userId) {
+      return isValidUserProfileFields(data, userId)
+        && data.uid == request.auth.uid
+        && data.role == 'student'
+        && data.createdAt == request.time;
+    }
+
+    function isValidUserProfileUpdate(data, userId) {
+      return isValidUserProfileFields(data, userId);
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'wordStats', 'selectedIds', 'targetDate',
+          'studyPlan', 'testHistory', 'revisionLog', 'masteredCount', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'wordStats', 'selectedIds', 'targetDate',
+          'studyPlan', 'testHistory', 'revisionLog', 'masteredCount', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId == userId && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.wordStats is map && data.wordStats.size() <= 450
+        && data.selectedIds is list && data.selectedIds.size() <= 450
+        && (data.selectedIds.size() == 0 || data.selectedIds[0] is int)
+        && isValidIsoDate(data.targetDate)
+        && (data.studyPlan == null || (
+          data.studyPlan is map
+          && data.studyPlan.keys().hasOnly(['targetDate', 'wordIds', 'days'])
+          && data.studyPlan.size() <= 5
+        ))
+        && data.testHistory is list && data.testHistory.size() <= 60
+        && (data.testHistory.size() == 0 || data.testHistory[0] is map)
+        && data.revisionLog is list && data.revisionLog.size() <= 40
+        && (data.revisionLog.size() == 0 || data.revisionLog[0] is map)
+        && data.masteredCount is int && data.masteredCount >= 0 && data.masteredCount <= 450
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidPaperConfig(cfg) {
+      return cfg is map
+        && cfg.keys().hasOnly(['wedCount', 'wedDir', 'wedStyle', 'examSecA', 'examSecB', 'examTimer'])
+        && (!('wedCount' in cfg) || (cfg.wedCount is int && cfg.wedCount >= 1 && cfg.wedCount <= 999))
+        && (!('wedDir' in cfg) || (cfg.wedDir is string && cfg.wedDir.size() <= 20 && cfg.wedDir in ['lat2eng', 'eng2lat', 'mixed']))
+        && (!('wedStyle' in cfg) || (cfg.wedStyle is string && cfg.wedStyle.size() <= 20 && cfg.wedStyle in ['type', 'mcq']))
+        && (!('examSecA' in cfg) || (cfg.examSecA is int && cfg.examSecA >= 0 && cfg.examSecA <= 999))
+        && (!('examSecB' in cfg) || (cfg.examSecB is int && cfg.examSecB >= 0 && cfg.examSecB <= 450))
+        && (!('examTimer' in cfg) || (cfg.examTimer is int && cfg.examTimer >= 0 && cfg.examTimer <= 180));
+    }
+
+    function isValidPaperFields(data, paperId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'ownerName', 'shared', 'kind',
+          'name', 'scheduledDate', 'wordIds', 'config', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'ownerName', 'shared', 'kind',
+          'name', 'scheduledDate', 'wordIds', 'config', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == paperId && isValidId(data.id)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.shared is bool
+        && data.kind is string && data.kind.size() <= 20 && (data.kind == 'wednesday' || data.kind == 'exam')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && isValidIsoDate(data.scheduledDate)
+        && data.wordIds is list && data.wordIds.size() >= 1 && data.wordIds.size() <= 450
+        && data.wordIds[0] is int
+        && isValidPaperConfig(data.config)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidPaperCreate(data, paperId) {
+      return isValidPaperFields(data, paperId)
+        && data.ownerId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidPaperUpdate(data, paperId) {
+      return isValidPaperFields(data, paperId);
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // Private user profiles (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfileCreate(incoming(), userId);
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfileUpdate(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && (
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'acceptedTerms', 'updatedAt'])
+          ) || (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'acceptedTerms', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Private revision progress subcollection (Master Gate checks parent /users/{userId})
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'progress'
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if false;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'progress'
+          && isOwner(userId)
+          && isValidUserProgress(incoming(), userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'progress'
+          && isValidUserProgress(incoming(), userId)
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'wordStats', 'selectedIds', 'targetDate', 'studyPlan',
+            'testHistory', 'revisionLog', 'masteredCount', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'progress'
+          && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Saved Wednesday tests and GCSE exams
+    match /papers/{paperId} {
+      allow get: if isSignedIn()
+        && isValidId(paperId)
+        && (existing().ownerId == request.auth.uid || existing().shared == true || isAdmin());
+      allow list: if isSignedIn()
+        && (existing().ownerId == request.auth.uid || existing().shared == true);
+      allow create: if isVerifiedUser()
+        && isValidId(paperId)
+        && isValidPaperCreate(incoming(), paperId)
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isVerifiedUser()
+        && isValidId(paperId)
+        && isValidPaperUpdate(incoming(), paperId)
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerName', 'shared', 'kind', 'name', 'scheduledDate', 'wordIds', 'config', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(paperId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Trusted admin registry (console-managed only)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (isOwner(adminUid) || isBootstrappedAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

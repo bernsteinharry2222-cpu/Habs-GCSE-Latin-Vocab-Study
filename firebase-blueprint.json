@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile for a signed-in learner or teacher.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User display name shown in the header and score history."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified Google account email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "teacher"],
+          "description": "Account role; defaults to student on self-registration."
+        },
+        "acceptedTerms": {
+          "type": "boolean",
+          "description": "Whether the user accepted the Terms & Data Policy."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "role",
+        "acceptedTerms",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Private GCSE Latin vocabulary mastery state, selections, study plan, and test history for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owning user."
+        },
+        "wordStats": {
+          "type": "object",
+          "description": "Map of word ID (1..450) to spaced-repetition statistics."
+        },
+        "selectedIds": {
+          "type": "array",
+          "description": "Up to 450 selected official OCR GCSE Latin word IDs."
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Target revision date in YYYY-MM-DD format."
+        },
+        "studyPlan": {
+          "type": "object",
+          "description": "Generated day-by-day study plan object or null."
+        },
+        "testHistory": {
+          "type": "array",
+          "description": "Up to 60 recent Wednesday test and exam attempts."
+        },
+        "revisionLog": {
+          "type": "array",
+          "description": "Up to 40 recent flashcard/type-recall session summaries."
+        },
+        "masteredCount": {
+          "type": "integer",
+          "description": "Number of mastered words (0 to 450)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress was last synced."
+        }
+      },
+      "required": [
+        "ownerId",
+        "wordStats",
+        "selectedIds",
+        "targetDate",
+        "studyPlan",
+        "testHistory",
+        "revisionLog",
+        "masteredCount",
+        "updatedAt"
+      ]
+    },
+    "SavedPaper": {
+      "title": "SavedPaper",
+      "description": "Saved Wednesday vocabulary test or structured GCSE practice exam.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique paper identifier matching document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the paper creator."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the paper creator."
+        },
+        "shared": {
+          "type": "boolean",
+          "description": "Whether the paper is shared with all signed-in users."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["wednesday", "exam"],
+          "description": "Paper type: wednesday test or structured exam."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Title of the test or exam."
+        },
+        "scheduledDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Scheduled date in YYYY-MM-DD format."
+        },
+        "wordIds": {
+          "type": "array",
+          "description": "1 to 450 official OCR GCSE Latin word IDs included in the paper."
+        },
+        "config": {
+          "type": "object",
+          "description": "Test/exam configuration parameters (counts, direction, style, timer)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when paper was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when paper was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "ownerName",
+        "shared",
+        "kind",
+        "name",
+        "scheduledDate",
+        "wordIds",
+        "config",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed admin registry document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles indexed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Private user revision progress document (docId = progress)."
+    },
+    "/papers/{paperId}": {
+      "schema": { "$ref": "#/entities/SavedPaper" },
+      "description": "Saved Wednesday tests and GCSE practice exams."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin UID registry (no client writes)."
+    }
+  }
+}
